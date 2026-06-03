@@ -104,7 +104,25 @@ class BinaryClassificationModel(nn.Module):
 2. **nn.Sigmoid**：将输出映射到 $(0, 1)$ 区间，表示概率
 3. **nn.Module**：PyTorch 所有网络模块的基类，提供参数管理和前向传播框架
 
-### 2.3 训练函数
+### 2.3 设备配置（GPU 加速）
+
+```python
+# 判断是否可以使用GPU
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print(device)  # 输出: cuda 或 cpu
+```
+
+**设备配置说明**：
+- `torch.cuda.is_available()`：检查系统是否有可用的 NVIDIA GPU
+- 如果 GPU 可用，使用 `cuda` 设备；否则使用 `cpu`
+- 通过 `.to(device)` 方法将模型和数据移动到指定设备
+
+**模型初始化（移动到 GPU）**：
+```python
+model = BinaryClassificationModel(n_features, n_features).to(device)
+```
+
+### 2.4 训练函数
 
 ```python
 def train(model, init_lr=0.01, epochs=100):
@@ -115,8 +133,8 @@ def train(model, init_lr=0.01, epochs=100):
 
     for epoch in range(epochs):
         for step in range(n_item):
-            x = data_x[step]
-            y = data_y[step]
+            x = data_x[step].to(device)   # 将数据移动到 GPU
+            y = data_y[step].to(device)   # 将标签移动到 GPU
 
             optimizer.zero_grad()  # 梯度清零
 
@@ -138,7 +156,7 @@ def train(model, init_lr=0.01, epochs=100):
 | 损失函数 | 手动实现交叉熵 | `nn.BCELoss()` |
 | 参数管理 | 手动定义 w, b | `model.parameters()` 自动收集 |
 
-### 2.4 优化器与损失函数
+### 2.5 优化器与损失函数
 
 **SGD 优化器**：
 ```python
@@ -157,17 +175,20 @@ $$L = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \cdot \log(\hat{y}_i) + (1-y_i) \cd
 
 **注意**：`nn.BCELoss` 要求输入是经过 sigmoid 激活的概率值（本例中已在 forward 中应用）。
 
-### 2.5 模型推理与评估
+### 2.6 模型推理与评估
 
 ```python
-# 模型推理
-data_y_test_pred = model(data_x_test.unsqueeze(0))
+# 模型推理（测试数据移动到 GPU）
+data_y_test_pred = model(data_x_test.unsqueeze(0).to(device))
 
-# 计算准确率
-acc = (data_y_test_pred.squeeze(0).long() == data_y_test).sum() / 2 / data_y_test.shape[0]
+# 计算准确率（将预测结果移回 CPU）
+acc = (data_y_test_pred.cpu().squeeze(0).long() == data_y_test).sum() / 2 / data_y_test.shape[0]
+print(acc)
 ```
 
 **准确率计算说明**：
+- `to(device)`：将测试数据移动到 GPU 进行推理
+- `cpu()`：将预测结果从 GPU 移回 CPU，以便与 CPU 上的标签进行比较
 - `squeeze(0)`：移除 batch 维度
 - `long()`：将概率转换为整数类别
 - 除以 2：因为每个样本有两个类别输出（one-hot 编码）
@@ -247,6 +268,8 @@ Epoch: 81/100, Loss: 0.000120
 | **torch.optim.SGD** | 随机梯度下降优化器，自动管理参数更新 |
 | **One-Hot 编码** | 将类别标签转换为向量形式，便于多分类计算 |
 | **model.parameters()** | 自动收集模型中所有可训练参数 |
+| **torch.device** | 指定计算设备（cuda 或 cpu） |
+| **.to(device)** | 将张量或模型移动到指定设备 |
 
 ---
 
@@ -266,7 +289,40 @@ Epoch: 81/100, Loss: 0.000120
 
 ## 七、扩展思考
 
-### 7.1 为什么隐藏层没有激活函数？
+### 7.1 GPU 加速原理与实践
+
+**GPU 加速的核心优势**：
+- **并行计算能力**：GPU 拥有数千个核心，可以同时处理大量数据
+- **矩阵运算优化**：深度学习中的矩阵乘法、卷积等操作在 GPU 上效率极高
+- **显存带宽**：GPU 显存带宽远高于 CPU，适合处理大规模数据
+
+**PyTorch 中的设备管理**：
+
+```python
+# 检查 GPU 可用性
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+    print(f"可用 GPU 数量: {torch.cuda.device_count()}")
+    print(f"当前 GPU: {torch.cuda.get_device_name(0)}")
+else:
+    device = torch.device("cpu")
+    print("未检测到 GPU，使用 CPU")
+```
+
+**数据迁移注意事项**：
+- 模型和数据必须在**同一设备**上才能进行计算
+- 使用 `.to(device)` 方法迁移数据和模型
+- 推理完成后，使用 `.cpu()` 将结果移回 CPU 进行后续处理
+
+**GPU vs CPU 性能对比**：
+| 指标 | CPU | GPU |
+|------|-----|-----|
+| 核心数量 | 几十 | 数千 |
+| 浮点运算能力 | 几 TFLOPS | 数百 TFLOPS |
+| 内存带宽 | 几十 GB/s | 数百 GB/s |
+| 适用场景 | 通用计算 | 大规模并行计算 |
+
+### 7.2 为什么隐藏层没有激活函数？
 
 在本代码中，隐藏层之间没有使用 ReLU 等非线性激活函数：
 ```python
@@ -280,19 +336,19 @@ x = self.layer_2(x)  # 直接传递，无激活函数
 x = F.relu(self.layer_1(x))  # 推荐写法
 ```
 
-### 7.2 网络宽度和深度的权衡
+### 7.3 网络宽度和深度的权衡
 
 - **网络宽度**（每层的神经元数量）：增加宽度可以提升模型的表达能力，但参数量会平方级增长
 - **网络深度**（层数）：增加深度可以让网络学习更复杂的层次化特征，但可能导致梯度消失/爆炸
 
-### 7.3 优化器的选择
+### 7.4 优化器的选择
 
 除了 SGD，PyTorch 还提供多种优化器：
 - **Adam**：自适应学习率，通常收敛更快
 - **RMSprop**：适合处理非平稳目标
 - **Adagrad**：适合稀疏梯度场景
 
-### 7.4 防止过拟合的方法
+### 7.5 防止过拟合的方法
 
 对于本例中大量参数的情况，可以采用：
 - **Dropout**：随机丢弃部分神经元
