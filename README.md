@@ -10,6 +10,8 @@ PyTorch_Based_AI_Learning/
 ├── 01th_逻辑回归模型详解.md                   # 逻辑回归详细说明文档
 ├── 02th_basic_MLP_model.ipynb               # 多层感知机（MLP）模型实现
 ├── 02th_MLP模型详解.md                       # MLP 详细说明文档
+├── 03th_basic_MNIST_with_different_Optimizer.ipynb  # 优化器对比实验
+├── 03th_MNIST优化器对比实验详解.md                   # 优化器对比说明文档
 └── README.md                                 # 项目说明文档
 ```
 
@@ -32,6 +34,13 @@ PyTorch_Based_AI_Learning/
 - 使用 PyTorch nn.Module 构建模型
 - SGD 优化器与 BCELoss 损失函数
 - One-Hot 编码与多分类输出
+- GPU 加速训练
+
+### 优化器对比实验 (Optimizer Comparison)
+- SGD、SGD with Momentum、Adagrad 对比
+- MNIST 手写数字数据集
+- 数据增强技术（旋转、裁剪）
+- 损失曲线可视化
 
 ## 🚀 使用方法
 
@@ -54,6 +63,7 @@ jupyter notebook
 | :--- | :--- | :--- | :--- |
 | 01 | 逻辑回归 | `01th_basic_logic_regression_model.ipynb` | `01th_逻辑回归模型详解.md` |
 | 02 | 多层感知机 (MLP) | `02th_basic_MLP_model.ipynb` | `02th_MLP模型详解.md` |
+| 03 | 优化器对比实验 | `03th_basic_MNIST_with_different_Optimizer.ipynb` | `03th_MNIST优化器对比实验详解.md` |
 
 ## 🤝 贡献
 
