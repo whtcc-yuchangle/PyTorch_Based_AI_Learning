@@ -12,6 +12,12 @@ PyTorch_Based_AI_Learning/
 ├── 02th_MLP模型详解.md                       # MLP 详细说明文档
 ├── 03th_basic_MNIST_with_different_Optimizer.ipynb  # 优化器对比实验
 ├── 03th_MNIST优化器对比实验详解.md                   # 优化器对比说明文档
+├── DDPM/                                     # 扩散模型（Diffusion Model）
+│   ├── trainer.py                            # 训练脚本
+│   ├── UNet_conditional.py                   # 条件 UNet 模型
+│   ├── utils.py                              # 工具函数
+│   └── DDPM详解.md                           # DDPM 详细说明文档
+├── .gitignore                                # Git 忽略配置
 └── README.md                                 # 项目说明文档
 ```
 
@@ -42,6 +48,12 @@ PyTorch_Based_AI_Learning/
 - 数据增强技术（旋转、裁剪）
 - 损失曲线可视化
 
+### 扩散模型 (DDPM - Denoising Diffusion Probabilistic Models)
+- 条件图像生成
+- UNet 架构（自注意力 + 时间嵌入）
+- EMA 指数移动平均优化
+- Classifier-Free Guidance 条件引导
+
 ## 🚀 使用方法
 
 ### 运行 Jupyter Notebook
@@ -64,6 +76,23 @@ jupyter notebook
 | 01 | 逻辑回归 | `01th_basic_logic_regression_model.ipynb` | `01th_逻辑回归模型详解.md` |
 | 02 | 多层感知机 (MLP) | `02th_basic_MLP_model.ipynb` | `02th_MLP模型详解.md` |
 | 03 | 优化器对比实验 | `03th_basic_MNIST_with_different_Optimizer.ipynb` | `03th_MNIST优化器对比实验详解.md` |
+
+---
+
+### 🌟 进阶项目：扩散模型 (DDPM)
+
+除了上述基础学习内容，本项目还包含一个进阶的扩散模型实现：
+
+| 内容 | 实现文件 | 说明文档 |
+| :--- | :--- | :--- |
+| 扩散模型 (DDPM) | `DDPM/trainer.py`、`DDPM/UNet_conditional.py`、`DDPM/utils.py` | `DDPM/DDPM详解.md` |
+
+**DDPM 项目特性**：
+- 条件图像生成任务
+- 完整的前向扩散和反向去噪过程
+- UNet 架构（含自注意力机制和时间嵌入）
+- EMA 指数移动平均优化
+- Classifier-Free Guidance 条件引导
 
 ## 🤝 贡献
 

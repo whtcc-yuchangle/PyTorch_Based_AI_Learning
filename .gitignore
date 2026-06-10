@@ -4,13 +4,14 @@
 DDPM/*
 !DDPM/*.py
 !DDPM/*.md
-!DDPM/__pycache__/
+DDPM/__pycache__
+DDPM/*/__pycache__
 
 # 数据目录
 mnist/
 
 # Python 编译文件
-__pycache__/
+__pycache__
 *.pyc
 *.pyo
 *.pyd
