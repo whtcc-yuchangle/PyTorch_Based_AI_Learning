@@ -1,0 +1,44 @@
+# DDPM 目录下忽略规则
+# 保留 .py 和 .md 文件，忽略其他所有文件
+
+DDPM/*
+!DDPM/*.py
+!DDPM/*.md
+!DDPM/__pycache__/
+
+# 数据目录
+mnist/
+
+# Python 编译文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# TensorBoard 日志
+runs/
+
+# 模型保存目录
+models/
+
+# 结果保存目录
+results/
+
+# 环境配置
+.env
+.venv/
+venv/
+
+# 编辑器配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook 检查点
+.ipynb_checkpoints/
